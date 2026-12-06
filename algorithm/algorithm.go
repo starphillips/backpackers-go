@@ -35,9 +35,7 @@ type Activity struct {
 type UserInput struct {
 	TotalDays         int
 	SelectedCountries []int // Goes by the ID
-	SelectedTags      []int
+	SelectedTags      []string
 	SelectedBudget    string
 	SelectedPace      string
 }
-
-//

@@ -289,6 +289,7 @@ func TestLoadDestinations(t *testing.T) {
 		{
 			Name:          "Buenos Aires",
 			DestinationID: 1,
+			RegionID:      1,
 			CountryID:     1,
 			Latitude:      -34.603700,
 			Longitude:     -58.381600,
@@ -301,6 +302,7 @@ func TestLoadDestinations(t *testing.T) {
 			Name:          "El Chaltén",
 			DestinationID: 2,
 			CountryID:     1,
+			RegionID:      1,
 			Latitude:      -49.331500,
 			Longitude:     -72.886300,
 			MinDays:       3,
@@ -324,7 +326,7 @@ func TestLoadDestinations(t *testing.T) {
 		Tags:        []string{"Culture Rich", "Chill/Relaxed"},
 		Activities: []algorithm.Activity{
 			{ID: 1, Name: "Recoleta Walking Tour", Tags: []string{"Hiking", "Culture Rich"}, Description: "Guided cultural walk through Recoleta and historic landmarks.", PriceAverage: 15.00},
-			{ID: 2, Name: "Palermo Café Hopping", Tags: []string{"Culture Rich", "Chilled/Relaxed"}, Description: "Relaxed café and food experience in Palermo district.", PriceAverage: 20.00},
+			{ID: 2, Name: "Palermo Café Hopping", Tags: []string{"Culture Rich", "Chill/Relaxed"}, Description: "Relaxed café and food experience in Palermo district.", PriceAverage: 20.00},
 		},
 	}
 

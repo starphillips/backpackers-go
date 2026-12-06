@@ -73,7 +73,6 @@ func BuildDestinations(dbDestinations []models.Destinations, tagsByDestinationID
 			Activities:  activitiesByDestinationID[d.DestinationID],
 		})
 	}
-
 	return destinations
 }
 
