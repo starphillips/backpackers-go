@@ -10,6 +10,15 @@ import (
 	"github.com/starphillips/backpackers-go/models"
 )
 
+// Test data mirrors db-tables.txt (Colombia pilot).
+// IDs are the serial IDs Postgres assigns in insert order:
+//   Country:  Colombia = 5
+//   Tags:     1 Hiking, 2 Watersports, 3 Adrenaline, 4 Culture, 5 Food, 6 Nightlife, 7 Nature, 8 Beach
+//   Dests:    3 Guatapé, 4 Salento, 7 Minca, 9 Palomino, 10 San Gil
+//   Activities: 9 Cocora Valley Hike, 10 Coffee Farm Tour, 20 River Tubing, 21 Surf Lesson, 22 Río Suárez Rafting
+
+const colombiaID = 5
+
 func TestBuildTagNameMap(t *testing.T) {
 	dbTags := []models.Tag{
 		{TagID: 1, Name: "Hiking"},
@@ -30,23 +39,25 @@ func TestBuildTagsByDestination(t *testing.T) {
 	tagNameByID := map[int]string{
 		1: "Hiking",
 		2: "Watersports",
-		3: "Adrenaline",
+		7: "Nature",
 	}
 
 	dbDestinationTags := []models.DestinationTag{
-		{DestinationID: 1, TagID: 2},
-		{DestinationID: 1, TagID: 3},
-		{DestinationID: 2, TagID: 3},
+		{DestinationID: 3, TagID: 7}, // Guatapé: Nature
+		{DestinationID: 3, TagID: 2}, // Guatapé: Watersports
+		{DestinationID: 3, TagID: 1}, // Guatapé: Hiking
+		{DestinationID: 7, TagID: 1}, // Minca: Hiking
+		{DestinationID: 7, TagID: 7}, // Minca: Nature
 	}
 
 	result := BuildTagsByDestination(dbDestinationTags, tagNameByID)
 
-	if !slices.Equal(result[1], []string{"Watersports", "Adrenaline"}) {
-		t.Errorf("Destinations 1 tags wrong, got %v", result[1])
+	if !slices.Equal(result[3], []string{"Nature", "Watersports", "Hiking"}) {
+		t.Errorf("Guatapé tags wrong, got %v", result[3])
 	}
 
-	if !slices.Equal(result[2], []string{"Adrenaline"}) {
-		t.Errorf("Destinations 2 tags wrong, got %v", result[2])
+	if !slices.Equal(result[7], []string{"Hiking", "Nature"}) {
+		t.Errorf("Minca tags wrong, got %v", result[7])
 	}
 
 }
@@ -56,91 +67,93 @@ func TestBuildTagsByActivity(t *testing.T) {
 		1: "Hiking",
 		2: "Watersports",
 		3: "Adrenaline",
+		7: "Nature",
 	}
 
 	dbActivityTags := []models.ActivityTag{
-		{ActivityID: 1, TagID: 1},
-		{ActivityID: 1, TagID: 2},
-		{ActivityID: 2, TagID: 3},
+		{ActivityID: 9, TagID: 1},  // Cocora Valley Hike: Hiking
+		{ActivityID: 9, TagID: 7},  // Cocora Valley Hike: Nature
+		{ActivityID: 22, TagID: 3}, // Río Suárez Rafting: Adrenaline
+		{ActivityID: 22, TagID: 2}, // Río Suárez Rafting: Watersports
 	}
 
 	results := BuildTagsByActivity(dbActivityTags, tagNameByID)
 
-	if !slices.Equal(results[1], []string{"Hiking", "Watersports"}) {
-		t.Errorf("Activity 1 tags are wrong, got %v", results[1])
+	if !slices.Equal(results[9], []string{"Hiking", "Nature"}) {
+		t.Errorf("Cocora Valley Hike tags are wrong, got %v", results[9])
 	}
 
-	if !slices.Equal(results[2], []string{"Adrenaline"}) {
-		t.Errorf("Activity 2 tags are incorrect, got %v", results[2])
+	if !slices.Equal(results[22], []string{"Adrenaline", "Watersports"}) {
+		t.Errorf("Río Suárez Rafting tags are incorrect, got %v", results[22])
 	}
 }
 
 func TestBuildActivitiesByDestination(t *testing.T) {
 	tagsByActivityID := map[int][]string{
-		1: {"Culture Rich"},
-		2: {"Culture Rich", "Chill/Relaxed"},
-		3: {"Hiking"},
+		9:  {"Hiking", "Nature"},
+		10: {"Culture", "Food"},
+		20: {"Watersports", "Nature"},
 	}
 
 	dbActivities := []models.Activity{
 		{
-			Name:          "Recoleta Walking Tour",
-			ActivityID:    1,
-			DestinationID: 1,
-			Description:   "Guided cultural walk through Recoleta and historic landmarks.",
-			PriceAverage:  15.00,
+			Name:          "Cocora Valley Hike",
+			ActivityID:    9,
+			DestinationID: 4, // Salento
+			Description:   "Loop hike through cloud forest and the world's tallest palm trees.",
+			PriceAverage:  5.00,
 		},
 		{
-			Name:          "Palermo Café Hopping",
-			ActivityID:    2,
-			DestinationID: 1,
-			Description:   "Relaxed café and food experience in Palermo district.",
-			PriceAverage:  20.00,
+			Name:          "Coffee Farm Tour",
+			ActivityID:    10,
+			DestinationID: 4, // Salento
+			Description:   "Tour of a working finca, from bean to cup, with tasting.",
+			PriceAverage:  10.00,
 		},
 		{
-			Name:          "Laguna de los Tres Trek",
-			ActivityID:    3,
-			DestinationID: 2,
-			Description:   "Full-day Patagonia hike with views of Mount Fitz Roy.",
-			PriceAverage:  0.00,
+			Name:          "River Tubing",
+			ActivityID:    20,
+			DestinationID: 9, // Palomino
+			Description:   "Float down the Palomino river to where it meets the sea.",
+			PriceAverage:  10.00,
 		},
 	}
 
 	results := BuildActivitiesByDestination(dbActivities, tagsByActivityID)
 
-	expectedDest1 := []algorithm.Activity{
+	expectedSalento := []algorithm.Activity{
 		{
-			ID:           1,
-			Name:         "Recoleta Walking Tour",
-			Tags:         []string{"Culture Rich"},
-			Description:  "Guided cultural walk through Recoleta and historic landmarks.",
-			PriceAverage: 15.00,
+			ID:           9,
+			Name:         "Cocora Valley Hike",
+			Tags:         []string{"Hiking", "Nature"},
+			Description:  "Loop hike through cloud forest and the world's tallest palm trees.",
+			PriceAverage: 5.00,
 		},
 		{
-			ID:           2,
-			Name:         "Palermo Café Hopping",
-			Tags:         []string{"Culture Rich", "Chill/Relaxed"},
-			Description:  "Relaxed café and food experience in Palermo district.",
-			PriceAverage: 20.00,
-		},
-	}
-
-	expectedDest2 := []algorithm.Activity{
-		{
-			ID:           3,
-			Name:         "Laguna de los Tres Trek",
-			Tags:         []string{"Hiking"},
-			Description:  "Full-day Patagonia hike with views of Mount Fitz Roy.",
-			PriceAverage: 0.00,
+			ID:           10,
+			Name:         "Coffee Farm Tour",
+			Tags:         []string{"Culture", "Food"},
+			Description:  "Tour of a working finca, from bean to cup, with tasting.",
+			PriceAverage: 10.00,
 		},
 	}
 
-	if !reflect.DeepEqual(results[1], expectedDest1) {
-		t.Errorf("Destination 1 activities wrong, got %v", results[1])
+	expectedPalomino := []algorithm.Activity{
+		{
+			ID:           20,
+			Name:         "River Tubing",
+			Tags:         []string{"Watersports", "Nature"},
+			Description:  "Float down the Palomino river to where it meets the sea.",
+			PriceAverage: 10.00,
+		},
 	}
 
-	if !reflect.DeepEqual(results[2], expectedDest2) {
-		t.Errorf("Destination 2 activities wrong, got %v", results[2])
+	if !reflect.DeepEqual(results[4], expectedSalento) {
+		t.Errorf("Salento activities wrong, got %v", results[4])
+	}
+
+	if !reflect.DeepEqual(results[9], expectedPalomino) {
+		t.Errorf("Palomino activities wrong, got %v", results[9])
 	}
 
 }
@@ -148,92 +161,88 @@ func TestBuildActivitiesByDestination(t *testing.T) {
 func TestBuildDestinations(t *testing.T) {
 	dbDestinations := []models.Destinations{
 		{
-			Name:          "Buenos Aires",
-			DestinationID: 1,
-			CountryID:     1,
-			RegionID:      1,
-			Latitude:      -34.603700,
-			Longitude:     -58.381600,
-			MinDays:       3,
-			MaxDays:       6,
-			Description:   "Cultural capital with nightlife, food and historic districts.",
-			CostLevel:     "Medium",
+			Name:          "Salento",
+			DestinationID: 4,
+			CountryID:     colombiaID,
+			Latitude:      4.637500,
+			Longitude:     -75.570800,
+			MinDays:       2,
+			MaxDays:       4,
+			Description:   "Coffee-region village and gateway to the Cocora Valley wax palms.",
+			CostLevel:     "low",
 		},
 		{
-			Name:          "El Chaltén",
-			DestinationID: 2,
-			CountryID:     1,
-			Latitude:      -49.331500,
-			Longitude:     -72.886300,
-			MinDays:       3,
-			MaxDays:       5,
-			Description:   "Patagonia hiking town known for mountain trails and glaciers.",
-			CostLevel:     "Medium",
+			Name:          "Palomino",
+			DestinationID: 9,
+			CountryID:     colombiaID,
+			Latitude:      11.246700,
+			Longitude:     -73.560300,
+			MinDays:       2,
+			MaxDays:       4,
+			Description:   "Laid-back beach town known for river tubing and surfing.",
+			CostLevel:     "low",
 		},
 	}
 
+	// Only Salento has tags/activities, so Palomino checks the "nothing mapped" case
 	tagsByDestinationID := map[int][]string{
-		1: {"Culture Rich", "Chill/Relaxed"},
+		4: {"Hiking", "Nature", "Culture"},
 	}
 
 	activitiesByDestinationID := map[int][]algorithm.Activity{
-		1: {
+		4: {
 			{
-				ID:           1,
-				Name:         "Recoleta Walking Tour",
-				Tags:         []string{"Culture Rich"},
-				Description:  "Guided cultural walk through Recoleta and historic landmarks.",
-				PriceAverage: 15.00,
+				ID:           9,
+				Name:         "Cocora Valley Hike",
+				Tags:         []string{"Hiking", "Nature"},
+				Description:  "Loop hike through cloud forest and the world's tallest palm trees.",
+				PriceAverage: 5.00,
 			},
 			{
-				ID:           2,
-				Name:         "Palermo Café Hopping",
-				Tags:         []string{"Culture Rich", "Chill/Relaxed"},
-				Description:  "Relaxed café and food experience in Palermo district.",
-				PriceAverage: 20.00,
+				ID:           10,
+				Name:         "Coffee Farm Tour",
+				Tags:         []string{"Culture", "Food"},
+				Description:  "Tour of a working finca, from bean to cup, with tasting.",
+				PriceAverage: 10.00,
 			},
 		},
 	}
 
-	expDestination1 := []algorithm.Destination{
-		{
-			ID:          1,
-			CountryID:   1,
-			Name:        "Buenos Aires",
-			Latitude:    -34.603700,
-			Longitude:   -58.381600,
-			MinDays:     3,
-			MaxDays:     6,
-			Description: "Cultural capital with nightlife, food and historic districts.",
-			CostLevel:   "Medium",
-			Tags:        tagsByDestinationID[1],
-			Activities:  activitiesByDestinationID[1],
-		},
+	expSalento := algorithm.Destination{
+		ID:          4,
+		CountryID:   colombiaID,
+		Name:        "Salento",
+		Latitude:    4.637500,
+		Longitude:   -75.570800,
+		MinDays:     2,
+		MaxDays:     4,
+		Description: "Coffee-region village and gateway to the Cocora Valley wax palms.",
+		CostLevel:   "low",
+		Tags:        tagsByDestinationID[4],
+		Activities:  activitiesByDestinationID[4],
 	}
 
-	expDestination2 := []algorithm.Destination{
-		{
-			ID:          2,
-			CountryID:   1,
-			Name:        "El Chaltén",
-			Latitude:    -49.331500,
-			Longitude:   -72.886300,
-			MinDays:     3,
-			MaxDays:     5,
-			Description: "Patagonia hiking town known for mountain trails and glaciers.",
-			CostLevel:   "Medium",
-			Tags:        nil,
-			Activities:  nil,
-		},
+	expPalomino := algorithm.Destination{
+		ID:          9,
+		CountryID:   colombiaID,
+		Name:        "Palomino",
+		Latitude:    11.246700,
+		Longitude:   -73.560300,
+		MinDays:     2,
+		MaxDays:     4,
+		Description: "Laid-back beach town known for river tubing and surfing.",
+		CostLevel:   "low",
+		Tags:        nil,
+		Activities:  nil,
 	}
 
 	results := BuildDestinations(dbDestinations, tagsByDestinationID, activitiesByDestinationID)
-	if !reflect.DeepEqual(results[0], expDestination1[0]) {
-		t.Errorf("Destination 1 built incorrectly, got %v", results[0])
+	if !reflect.DeepEqual(results[0], expSalento) {
+		t.Errorf("Salento built incorrectly, got %v", results[0])
 	}
 
-	if !reflect.DeepEqual(results[1], expDestination2[0]) {
-		t.Errorf("Destination 2 built incorrectly, got %v", results[1])
+	if !reflect.DeepEqual(results[1], expPalomino) {
+		t.Errorf("Palomino built incorrectly, got %v", results[1])
 	}
 
 }
@@ -242,117 +251,128 @@ func TestLoadDestinations(t *testing.T) {
 	dbTags := []models.Tag{
 		{TagID: 1, Name: "Hiking"},
 		{TagID: 2, Name: "Watersports"},
-		{TagID: 3, Name: "Culture Rich"},
-		{TagID: 4, Name: "Chill/Relaxed"},
+		{TagID: 4, Name: "Culture"},
+		{TagID: 5, Name: "Food"},
+		{TagID: 7, Name: "Nature"},
+		{TagID: 8, Name: "Beach"},
 	}
 
 	dbDestinationTags := []models.DestinationTag{
-		{DestinationID: 1, TagID: 3},
-		{DestinationID: 1, TagID: 4},
-		{DestinationID: 2, TagID: 1},
-		{DestinationID: 2, TagID: 2},
+		{DestinationID: 4, TagID: 1}, // Salento: Hiking
+		{DestinationID: 4, TagID: 7}, // Salento: Nature
+		{DestinationID: 4, TagID: 4}, // Salento: Culture
+		{DestinationID: 9, TagID: 8}, // Palomino: Beach
+		{DestinationID: 9, TagID: 2}, // Palomino: Watersports
+		{DestinationID: 9, TagID: 7}, // Palomino: Nature
 	}
 
 	dbActivityTags := []models.ActivityTag{
-		{ActivityID: 1, TagID: 1},
-		{ActivityID: 1, TagID: 3},
-		{ActivityID: 2, TagID: 3},
-		{ActivityID: 2, TagID: 4},
-		{ActivityID: 3, TagID: 1},
+		{ActivityID: 9, TagID: 1},  // Cocora Valley Hike: Hiking
+		{ActivityID: 9, TagID: 7},  // Cocora Valley Hike: Nature
+		{ActivityID: 10, TagID: 4}, // Coffee Farm Tour: Culture
+		{ActivityID: 10, TagID: 5}, // Coffee Farm Tour: Food
+		{ActivityID: 20, TagID: 2}, // River Tubing: Watersports
+		{ActivityID: 20, TagID: 7}, // River Tubing: Nature
+		{ActivityID: 21, TagID: 2}, // Surf Lesson: Watersports
+		{ActivityID: 21, TagID: 8}, // Surf Lesson: Beach
 	}
 
 	dbActivities := []models.Activity{
 		{
-			Name:          "Recoleta Walking Tour",
-			ActivityID:    1,
-			DestinationID: 1,
-			Description:   "Guided cultural walk through Recoleta and historic landmarks.",
-			PriceAverage:  15.00,
+			Name:          "Cocora Valley Hike",
+			ActivityID:    9,
+			DestinationID: 4,
+			Description:   "Loop hike through cloud forest and the world's tallest palm trees.",
+			PriceAverage:  5.00,
 		},
 		{
-			Name:          "Palermo Café Hopping",
-			ActivityID:    2,
-			DestinationID: 1,
-			Description:   "Relaxed café and food experience in Palermo district.",
-			PriceAverage:  20.00,
+			Name:          "Coffee Farm Tour",
+			ActivityID:    10,
+			DestinationID: 4,
+			Description:   "Tour of a working finca, from bean to cup, with tasting.",
+			PriceAverage:  10.00,
 		},
 		{
-			Name:          "Laguna de los Tres Trek",
-			ActivityID:    3,
-			DestinationID: 2,
-			Description:   "Full-day Patagonia hike with views of Mount Fitz Roy.",
-			PriceAverage:  0.00,
+			Name:          "River Tubing",
+			ActivityID:    20,
+			DestinationID: 9,
+			Description:   "Float down the Palomino river to where it meets the sea.",
+			PriceAverage:  10.00,
+		},
+		{
+			Name:          "Surf Lesson",
+			ActivityID:    21,
+			DestinationID: 9,
+			Description:   "Beginner surf lesson on the Caribbean coast.",
+			PriceAverage:  25.00,
 		},
 	}
 
 	dbDestinations := []models.Destinations{
 		{
-			Name:          "Buenos Aires",
-			DestinationID: 1,
-			RegionID:      1,
-			CountryID:     1,
-			Latitude:      -34.603700,
-			Longitude:     -58.381600,
-			MinDays:       3,
-			MaxDays:       6,
-			Description:   "Cultural capital with nightlife, food and historic districts.",
-			CostLevel:     "Medium",
+			Name:          "Salento",
+			DestinationID: 4,
+			CountryID:     colombiaID,
+			Latitude:      4.637500,
+			Longitude:     -75.570800,
+			MinDays:       2,
+			MaxDays:       4,
+			Description:   "Coffee-region village and gateway to the Cocora Valley wax palms.",
+			CostLevel:     "low",
 		},
 		{
-			Name:          "El Chaltén",
-			DestinationID: 2,
-			CountryID:     1,
-			RegionID:      1,
-			Latitude:      -49.331500,
-			Longitude:     -72.886300,
-			MinDays:       3,
-			MaxDays:       5,
-			Description:   "Patagonia hiking town known for mountain trails and glaciers.",
-			CostLevel:     "Medium",
+			Name:          "Palomino",
+			DestinationID: 9,
+			CountryID:     colombiaID,
+			Latitude:      11.246700,
+			Longitude:     -73.560300,
+			MinDays:       2,
+			MaxDays:       4,
+			Description:   "Laid-back beach town known for river tubing and surfing.",
+			CostLevel:     "low",
 		},
 	}
 
-	expDestination1 := algorithm.Destination{
-		ID:          1,
-		CountryID:   1,
-		RegionID:    1,
-		Name:        "Buenos Aires",
-		Latitude:    -34.603700,
-		Longitude:   -58.381600,
-		MinDays:     3,
-		MaxDays:     6,
-		Description: "Cultural capital with nightlife, food and historic districts.",
-		CostLevel:   "Medium",
-		Tags:        []string{"Culture Rich", "Chill/Relaxed"},
+	expSalento := algorithm.Destination{
+		ID:          4,
+		CountryID:   colombiaID,
+		Name:        "Salento",
+		Latitude:    4.637500,
+		Longitude:   -75.570800,
+		MinDays:     2,
+		MaxDays:     4,
+		Description: "Coffee-region village and gateway to the Cocora Valley wax palms.",
+		CostLevel:   "low",
+		Tags:        []string{"Hiking", "Nature", "Culture"},
 		Activities: []algorithm.Activity{
-			{ID: 1, Name: "Recoleta Walking Tour", Tags: []string{"Hiking", "Culture Rich"}, Description: "Guided cultural walk through Recoleta and historic landmarks.", PriceAverage: 15.00},
-			{ID: 2, Name: "Palermo Café Hopping", Tags: []string{"Culture Rich", "Chill/Relaxed"}, Description: "Relaxed café and food experience in Palermo district.", PriceAverage: 20.00},
+			{ID: 9, Name: "Cocora Valley Hike", Tags: []string{"Hiking", "Nature"}, Description: "Loop hike through cloud forest and the world's tallest palm trees.", PriceAverage: 5.00},
+			{ID: 10, Name: "Coffee Farm Tour", Tags: []string{"Culture", "Food"}, Description: "Tour of a working finca, from bean to cup, with tasting.", PriceAverage: 10.00},
 		},
 	}
 
-	expDestination2 := algorithm.Destination{
-		ID:          2,
-		CountryID:   1,
-		RegionID:    1,
-		Name:        "El Chaltén",
-		Latitude:    -49.331500,
-		Longitude:   -72.886300,
-		MinDays:     3,
-		MaxDays:     5,
-		Description: "Patagonia hiking town known for mountain trails and glaciers.",
-		CostLevel:   "Medium",
-		Tags:        []string{"Hiking", "Watersports"},
+	expPalomino := algorithm.Destination{
+		ID:          9,
+		CountryID:   colombiaID,
+		Name:        "Palomino",
+		Latitude:    11.246700,
+		Longitude:   -73.560300,
+		MinDays:     2,
+		MaxDays:     4,
+		Description: "Laid-back beach town known for river tubing and surfing.",
+		CostLevel:   "low",
+		Tags:        []string{"Beach", "Watersports", "Nature"},
 		Activities: []algorithm.Activity{
-			{ID: 3, Name: "Laguna de los Tres Trek", Tags: []string{"Hiking"}, Description: "Full-day Patagonia hike with views of Mount Fitz Roy.", PriceAverage: 0.00},
+			{ID: 20, Name: "River Tubing", Tags: []string{"Watersports", "Nature"}, Description: "Float down the Palomino river to where it meets the sea.", PriceAverage: 10.00},
+			{ID: 21, Name: "Surf Lesson", Tags: []string{"Watersports", "Beach"}, Description: "Beginner surf lesson on the Caribbean coast.", PriceAverage: 25.00},
 		},
 	}
 
 	results := LoadDestinations(dbTags, dbDestinationTags, dbActivityTags, dbActivities, dbDestinations)
-	if !reflect.DeepEqual(results[0], expDestination1) {
-		t.Errorf("Destination 1 built incorrectly, got %v", results[0])
+	if !reflect.DeepEqual(results[0], expSalento) {
+		t.Errorf("Salento built incorrectly, got %v", results[0])
 	}
 
-	if !reflect.DeepEqual(results[1], expDestination2) {
-		t.Errorf("Destination 2 built incorrectly, got %v", results[1])
+	if !reflect.DeepEqual(results[1], expPalomino) {
+		t.Errorf("Palomino built incorrectly, got %v", results[1])
 	}
 }

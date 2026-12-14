@@ -1,0 +1,170 @@
+create table public.countries(
+	id serial primary key,
+	country_name text not null unique,
+	is_active bool not null default false
+);
+
+create table public.destinations(
+	id serial primary key,
+	destination_name text not null,
+	country_id int not null references public.countries(id),
+	latitude numeric(9,6) not null,
+	longitude numeric(9,6) not null,
+	min_days int not null,
+	max_days int not null,
+	description text not null default '',
+	cost_level text not null,
+	constraint chk_days check (min_days >= 1 and min_days <= max_days),
+	constraint chk_cost_level check (cost_level in ('low', 'medium', 'high'))
+);
+
+create table public.tags(
+	id serial primary key,
+	tag_name text not null unique
+);
+
+create table public.destination_tags(
+	destination_id int references public.destinations(id) on delete cascade,
+	tag_id int references public.tags(id) on delete cascade,
+	primary key(destination_id, tag_id)
+); /* Prevent the same tag being added to a destination twice */
+
+create table public.activities(
+	id serial primary key,
+	activity_name text not null,
+	destination_id int not null references public.destinations(id) on delete cascade,
+	description text not null default '',
+	price_average numeric(8,2) not null default 0
+);
+
+create table public.activity_tags(
+	activity_id int references public.activities(id) on delete cascade,
+	tag_id int references public.tags(id) on delete cascade,
+	primary key(activity_id, tag_id)
+);
+
+
+insert into public.countries(country_name, is_active)
+values
+('Argentina', false),
+('Brazil', false),
+('Bolivia', false),
+('Chile', false),
+('Colombia', true),
+('Ecuador', false),
+('Peru', false),
+('Uruguay', false);
+
+
+insert into public.tags(tag_name)
+values
+('Hiking'),
+('Watersports'),
+('Adrenaline'),
+('Culture'),
+('Food'),
+('Nightlife'),
+('Nature'),
+('Beach'); 
+
+
+-- DESTINATIONS (Colombia pilot)
+insert into public.destinations(destination_name, country_id, latitude, longitude, min_days, max_days, description, cost_level)
+select v.name, c.id, v.lat, v.lng, v.min_days, v.max_days, v.description, v.cost_level
+from (values
+	('Bogotá',      4.598100, -74.076000, 2, 4, 'High-altitude capital with a colonial old town, street art and great museums.', 'medium'),
+	('Medellín',    6.244200, -75.581200, 3, 5, 'City of eternal spring, known for its transformation story, nightlife and paragliding.', 'medium'),
+	('Guatapé',     6.233900, -75.159400, 1, 2, 'Colourful lakeside town next to the giant El Peñol rock.', 'low'),
+	('Salento',     4.637500, -75.570800, 2, 4, 'Coffee-region village and gateway to the Cocora Valley wax palms.', 'low'),
+	('Cartagena',  10.391000, -75.479400, 2, 4, 'Caribbean walled city with colonial streets, islands and salsa bars.', 'high'),
+	('Santa Marta',11.240400, -74.211000, 1, 3, 'Caribbean hub for Tayrona, Minca, diving and the Lost City trek.', 'low'),
+	('Minca',      11.142800, -74.117200, 2, 3, 'Jungle mountain village with waterfalls, coffee farms and birdwatching.', 'low'),
+	('Tayrona',    11.312000, -73.960000, 1, 3, 'National park where jungle meets beach; hiking trails to Cabo San Juan.', 'medium'),
+	('Palomino',   11.246700, -73.560300, 2, 4, 'Laid-back beach town known for river tubing and surfing.', 'low'),
+	('San Gil',     6.555600, -73.133600, 2, 4, 'Colombia''s adventure capital: rafting, paragliding and canyon hikes.', 'medium')
+) as v(name, lat, lng, min_days, max_days, description, cost_level)
+join public.countries c on c.country_name = 'Colombia';
+
+
+-- DESTINATION TAGS
+insert into public.destination_tags(destination_id, tag_id)
+select d.id, t.id
+from (values
+	('Bogotá', 'Culture'), ('Bogotá', 'Food'), ('Bogotá', 'Nightlife'),
+	('Medellín', 'Culture'), ('Medellín', 'Food'), ('Medellín', 'Nightlife'), ('Medellín', 'Adrenaline'),
+	('Guatapé', 'Nature'), ('Guatapé', 'Watersports'), ('Guatapé', 'Hiking'),
+	('Salento', 'Hiking'), ('Salento', 'Nature'), ('Salento', 'Culture'),
+	('Cartagena', 'Culture'), ('Cartagena', 'Food'), ('Cartagena', 'Nightlife'), ('Cartagena', 'Beach'),
+	('Santa Marta', 'Beach'), ('Santa Marta', 'Watersports'), ('Santa Marta', 'Nightlife'),
+	('Minca', 'Hiking'), ('Minca', 'Nature'),
+	('Tayrona', 'Hiking'), ('Tayrona', 'Nature'), ('Tayrona', 'Beach'),
+	('Palomino', 'Beach'), ('Palomino', 'Watersports'), ('Palomino', 'Nature'),
+	('San Gil', 'Adrenaline'), ('San Gil', 'Watersports'), ('San Gil', 'Hiking')
+) as v(destination, tag)
+join public.destinations d on d.destination_name = v.destination
+join public.tags t on t.tag_name = v.tag;
+
+
+-- ACTIVITIES
+insert into public.activities(activity_name, destination_id, description, price_average)
+select v.name, d.id, v.description, v.price
+from (values
+	('Monserrate Hike',              'Bogotá',      'Steep hike (or cable car) to the hilltop church overlooking the city.', 7.00),
+	('Gold Museum',                  'Bogotá',      'Huge collection of pre-Columbian gold artefacts.', 2.00),
+	('La Candelaria Graffiti Tour',  'Bogotá',      'Tip-based walking tour of the old town street art.', 0.00),
+	('Comuna 13 Tour',               'Medellín',    'Guided tour of the transformed neighbourhood, its escalators and murals.', 10.00),
+	('San Félix Paragliding',        'Medellín',    'Tandem paragliding flight over the Aburrá Valley.', 40.00),
+	('Salsa Class',                  'Medellín',    'Beginner salsa lesson before heading out dancing.', 10.00),
+	('El Peñol Climb',               'Guatapé',     'Climb roughly 700 steps up the rock for views over the reservoir.', 6.00),
+	('Reservoir Boat Tour',          'Guatapé',     'Boat trip around the islands of the Guatapé reservoir.', 10.00),
+	('Cocora Valley Hike',           'Salento',     'Loop hike through cloud forest and the world''s tallest palm trees.', 5.00),
+	('Coffee Farm Tour',             'Salento',     'Tour of a working finca, from bean to cup, with tasting.', 10.00),
+	('Tejo',                         'Salento',     'Traditional Colombian game of throwing weights at gunpowder targets.', 3.00),
+	('Walled City Walking Tour',     'Cartagena',   'Tip-based tour of the colonial old town and its history.', 0.00),
+	('Rosario Islands Day Trip',     'Cartagena',   'Boat trip to Caribbean islands for snorkelling and beaches.', 50.00),
+	('Cartagena Street Food Tour',   'Cartagena',   'Guided tasting of arepas, fried fish, fruit and local snacks.', 30.00),
+	('Taganga Scuba Dive',           'Santa Marta', 'Two-tank fun dive or try-dive from the fishing village of Taganga.', 70.00),
+	('Lost City Trek',               'Santa Marta', 'Four to five day guided jungle trek to Ciudad Perdida.', 400.00),
+	('Pozo Azul Waterfalls',         'Minca',       'Short hike to natural swimming pools and waterfalls.', 0.00),
+	('Cacao and Coffee Farm Tour',   'Minca',       'Visit a mountain farm to see cacao and coffee production.', 8.00),
+	('Cabo San Juan Hike',           'Tayrona',     'Jungle and coastal trail to the park''s most famous beach (park entry).', 25.00),
+	('River Tubing',                 'Palomino',    'Float down the Palomino river to where it meets the sea.', 10.00),
+	('Surf Lesson',                  'Palomino',    'Beginner surf lesson on the Caribbean coast.', 25.00),
+	('Río Suárez Rafting',           'San Gil',     'Class IV-V white-water rafting on the Río Suárez.', 50.00),
+	('Chicamocha Paragliding',       'San Gil',     'Tandem paragliding over the Chicamocha Canyon.', 60.00),
+	('Camino Real to Guane',         'San Gil',     'Historic stone trail hike from Barichara to Guane.', 0.00)
+) as v(name, destination, description, price)
+join public.destinations d on d.destination_name = v.destination;
+
+
+-- ACTIVITY TAGS
+insert into public.activity_tags(activity_id, tag_id)
+select a.id, t.id
+from (values
+	('Monserrate Hike', 'Hiking'), ('Monserrate Hike', 'Culture'),
+	('Gold Museum', 'Culture'),
+	('La Candelaria Graffiti Tour', 'Culture'),
+	('Comuna 13 Tour', 'Culture'),
+	('San Félix Paragliding', 'Adrenaline'),
+	('Salsa Class', 'Nightlife'), ('Salsa Class', 'Culture'),
+	('El Peñol Climb', 'Hiking'), ('El Peñol Climb', 'Nature'),
+	('Reservoir Boat Tour', 'Watersports'), ('Reservoir Boat Tour', 'Nature'),
+	('Cocora Valley Hike', 'Hiking'), ('Cocora Valley Hike', 'Nature'),
+	('Coffee Farm Tour', 'Culture'), ('Coffee Farm Tour', 'Food'),
+	('Tejo', 'Culture'), ('Tejo', 'Nightlife'),
+	('Walled City Walking Tour', 'Culture'),
+	('Rosario Islands Day Trip', 'Beach'), ('Rosario Islands Day Trip', 'Watersports'),
+	('Cartagena Street Food Tour', 'Food'), ('Cartagena Street Food Tour', 'Culture'),
+	('Taganga Scuba Dive', 'Watersports'), ('Taganga Scuba Dive', 'Adrenaline'),
+	('Lost City Trek', 'Hiking'), ('Lost City Trek', 'Nature'), ('Lost City Trek', 'Culture'),
+	('Pozo Azul Waterfalls', 'Nature'), ('Pozo Azul Waterfalls', 'Hiking'),
+	('Cacao and Coffee Farm Tour', 'Food'), ('Cacao and Coffee Farm Tour', 'Culture'),
+	('Cabo San Juan Hike', 'Hiking'), ('Cabo San Juan Hike', 'Beach'), ('Cabo San Juan Hike', 'Nature'),
+	('River Tubing', 'Watersports'), ('River Tubing', 'Nature'),
+	('Surf Lesson', 'Watersports'), ('Surf Lesson', 'Beach'),
+	('Río Suárez Rafting', 'Adrenaline'), ('Río Suárez Rafting', 'Watersports'),
+	('Chicamocha Paragliding', 'Adrenaline'),
+	('Camino Real to Guane', 'Hiking'), ('Camino Real to Guane', 'Culture')
+) as v(activity, tag)
+join public.activities a on a.activity_name = v.activity
+join public.tags t on t.tag_name = v.tag;

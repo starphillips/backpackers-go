@@ -5,7 +5,6 @@ package algorithm
 type Destination struct {
 	ID          int
 	CountryID   int
-	RegionID    int
 	Name        string
 	Latitude    float64
 	Longitude   float64

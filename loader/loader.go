@@ -61,7 +61,6 @@ func BuildDestinations(dbDestinations []models.Destinations, tagsByDestinationID
 		destinations = append(destinations, algorithm.Destination{
 			ID:          d.DestinationID,
 			CountryID:   d.CountryID,
-			RegionID:    d.RegionID,
 			Name:        d.Name,
 			Latitude:    d.Latitude,
 			Longitude:   d.Longitude,
