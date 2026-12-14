@@ -1,0 +1,100 @@
+<mxfile host="Electron">
+  <diagram id="uc" name="Use case diagram">
+    <mxGraphModel dx="1398" dy="945" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;fillColor=none;" value="Backpacker Guide" vertex="1">
+          <mxGeometry height="800" width="560" x="200" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="actBackpacker" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="&lt;div&gt;User&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="30" x="70" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="actAdmin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Admin" vertex="1">
+          <mxGeometry height="60" width="30" x="70" y="685" as="geometry" />
+        </mxCell>
+        <mxCell id="actLLM" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="LLM API" vertex="1">
+          <mxGeometry height="60" width="30" x="850" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="ucPlan" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Plan a trip" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ucGenerate" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Generate route" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="ucMap" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="View route on map" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="ucProfile" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="View stop profile" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="ucAdjust" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Adjust stay length" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="ucRemoveSwap" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Remove or swap stop" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="ucShare" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Share route link" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="ucDest" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Manage destinations" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="ucTags" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Manage tags" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="ucLegs" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Manage transport legs" vertex="1">
+          <mxGeometry height="50" width="190" x="240" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="ucMustSee" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Add must-see stop" vertex="1">
+          <mxGeometry height="50" width="180" x="530" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ucMatch" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Match keyword to destination" vertex="1">
+          <mxGeometry height="50" width="180" x="530" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" edge="1" parent="1" source="actBackpacker" style="endArrow=none;html=1;entryX=0;entryY=1;entryDx=0;entryDy=0;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;" target="ucPlan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" edge="1" parent="1" source="actBackpacker" style="endArrow=none;html=1;" target="ucMap">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" edge="1" parent="1" source="actBackpacker" style="endArrow=none;html=1;" target="ucProfile">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" edge="1" parent="1" source="actBackpacker" style="endArrow=none;html=1;" target="ucAdjust">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" edge="1" parent="1" source="actBackpacker" style="endArrow=none;html=1;entryX=0;entryY=0;entryDx=0;entryDy=0;" target="ucRemoveSwap">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" edge="1" parent="1" source="actBackpacker" style="endArrow=none;html=1;entryX=0;entryY=0;entryDx=0;entryDy=0;" target="ucShare">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" edge="1" parent="1" source="actAdmin" style="endArrow=none;html=1;" target="ucDest">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" edge="1" parent="1" source="actAdmin" style="endArrow=none;html=1;" target="ucTags">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" edge="1" parent="1" source="actAdmin" style="endArrow=none;html=1;" target="ucLegs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a10" edge="1" parent="1" source="actLLM" style="endArrow=none;html=1;" target="ucMatch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc1" edge="1" parent="1" source="ucPlan" style="endArrow=open;endSize=12;dashed=1;html=1;" target="ucGenerate" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext1" edge="1" parent="1" source="ucMustSee" style="endArrow=open;endSize=12;dashed=1;html=1;" target="ucPlan" value="«extend»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc2" edge="1" parent="1" source="ucMustSee" style="endArrow=open;endSize=12;dashed=1;html=1;" target="ucMatch" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_EwyC21_E1thqMDln4CF-1" edge="1" parent="1" source="sys" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;innerLoopWaypoints=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=ERzeroToMany;endFill=0;" target="sys">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
