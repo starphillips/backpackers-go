@@ -32,9 +32,11 @@ type Activity struct {
 // They are needed for identifying and matching to the DB
 
 type UserInput struct {
-	TotalDays         int
-	SelectedCountries []int // Goes by the ID
-	SelectedTags      []string
-	SelectedBudget    string
-	SelectedPace      string
+	TotalDays      int
+	SelectedTags   []string
+	SelectedBudget string
+	SelectedPace   string
+	// ArrivalDest
+	// DepartureDest
+	// mustSee
 }

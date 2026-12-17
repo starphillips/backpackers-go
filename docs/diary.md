@@ -54,3 +54,8 @@
 ### 14/12
 - Use-case diagram and reqs drafts
 - Editing current loader tests and data.go to focus on Colombian destinations and activities
+
+## 17/12 
+- Front-end react and ts added
+- building test in main - load destinations, add 'user' input
+TODO: scoring algorithm
