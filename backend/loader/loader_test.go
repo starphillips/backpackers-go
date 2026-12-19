@@ -169,7 +169,7 @@ func TestBuildDestinations(t *testing.T) {
 			MinDays:       2,
 			MaxDays:       4,
 			Description:   "Coffee-region village and gateway to the Cocora Valley wax palms.",
-			CostLevel:     "low",
+			CostLevel:     1,
 		},
 		{
 			Name:          "Palomino",
@@ -180,7 +180,7 @@ func TestBuildDestinations(t *testing.T) {
 			MinDays:       2,
 			MaxDays:       4,
 			Description:   "Laid-back beach town known for river tubing and surfing.",
-			CostLevel:     "low",
+			CostLevel:     1,
 		},
 	}
 
@@ -217,7 +217,7 @@ func TestBuildDestinations(t *testing.T) {
 		MinDays:     2,
 		MaxDays:     4,
 		Description: "Coffee-region village and gateway to the Cocora Valley wax palms.",
-		CostLevel:   "low",
+		CostLevel:   1,
 		Tags:        tagsByDestinationID[4],
 		Activities:  activitiesByDestinationID[4],
 	}
@@ -231,7 +231,7 @@ func TestBuildDestinations(t *testing.T) {
 		MinDays:     2,
 		MaxDays:     4,
 		Description: "Laid-back beach town known for river tubing and surfing.",
-		CostLevel:   "low",
+		CostLevel:   1,
 		Tags:        nil,
 		Activities:  nil,
 	}
@@ -318,7 +318,7 @@ func TestLoadDestinations(t *testing.T) {
 			MinDays:       2,
 			MaxDays:       4,
 			Description:   "Coffee-region village and gateway to the Cocora Valley wax palms.",
-			CostLevel:     "low",
+			CostLevel:     1,
 		},
 		{
 			Name:          "Palomino",
@@ -329,7 +329,7 @@ func TestLoadDestinations(t *testing.T) {
 			MinDays:       2,
 			MaxDays:       4,
 			Description:   "Laid-back beach town known for river tubing and surfing.",
-			CostLevel:     "low",
+			CostLevel:     1,
 		},
 	}
 
@@ -342,7 +342,7 @@ func TestLoadDestinations(t *testing.T) {
 		MinDays:     2,
 		MaxDays:     4,
 		Description: "Coffee-region village and gateway to the Cocora Valley wax palms.",
-		CostLevel:   "low",
+		CostLevel:   1,
 		Tags:        []string{"Hiking", "Nature", "Culture"},
 		Activities: []algorithm.Activity{
 			{ID: 9, Name: "Cocora Valley Hike", Tags: []string{"Hiking", "Nature"}, Description: "Loop hike through cloud forest and the world's tallest palm trees.", PriceAverage: 5.00},
@@ -359,7 +359,7 @@ func TestLoadDestinations(t *testing.T) {
 		MinDays:     2,
 		MaxDays:     4,
 		Description: "Laid-back beach town known for river tubing and surfing.",
-		CostLevel:   "low",
+		CostLevel:   1,
 		Tags:        []string{"Beach", "Watersports", "Nature"},
 		Activities: []algorithm.Activity{
 			{ID: 20, Name: "River Tubing", Tags: []string{"Watersports", "Nature"}, Description: "Float down the Palomino river to where it meets the sea.", PriceAverage: 10.00},

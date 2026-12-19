@@ -15,7 +15,7 @@ type Destinations struct {
 	MinDays       int
 	MaxDays       int
 	Description   string
-	CostLevel     string
+	CostLevel     int
 }
 
 type Tag struct {

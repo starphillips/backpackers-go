@@ -31,24 +31,24 @@ var Tags = []models.Tag{
 
 var Destinations = []models.Destinations{
 	// Caribbean Coast
-	{DestinationID: 1, CountryID: 1, Name: "Cartagena", Latitude: 10.3910, Longitude: -75.4794, MinDays: 2, MaxDays: 5, CostLevel: "High", Description: "Colourful walled colonial city on the Caribbean."},
-	{DestinationID: 2, CountryID: 1, Name: "Santa Marta", Latitude: 11.2408, Longitude: -74.1990, MinDays: 1, MaxDays: 3, CostLevel: "Medium", Description: "Coastal city and gateway to Tayrona National Park."},
-	{DestinationID: 3, CountryID: 1, Name: "Minca", Latitude: 11.1429, Longitude: -74.1176, MinDays: 2, MaxDays: 4, CostLevel: "Low", Description: "Mountain village with coffee farms and waterfalls."},
-	{DestinationID: 4, CountryID: 1, Name: "Palomino", Latitude: 11.2500, Longitude: -73.5600, MinDays: 2, MaxDays: 4, CostLevel: "Low", Description: "Laid-back beach town where the river meets the sea."},
+	{DestinationID: 1, CountryID: 1, Name: "Cartagena", Latitude: 10.3910, Longitude: -75.4794, MinDays: 2, MaxDays: 5, CostLevel: 3, Description: "Colourful walled colonial city on the Caribbean."},
+	{DestinationID: 2, CountryID: 1, Name: "Santa Marta", Latitude: 11.2408, Longitude: -74.1990, MinDays: 1, MaxDays: 3, CostLevel: 2, Description: "Coastal city and gateway to Tayrona National Park."},
+	{DestinationID: 3, CountryID: 1, Name: "Minca", Latitude: 11.1429, Longitude: -74.1176, MinDays: 2, MaxDays: 4, CostLevel: 1, Description: "Mountain village with coffee farms and waterfalls."},
+	{DestinationID: 4, CountryID: 1, Name: "Palomino", Latitude: 11.2500, Longitude: -73.5600, MinDays: 2, MaxDays: 4, CostLevel: 1, Description: "Laid-back beach town where the river meets the sea."},
 
 	// Antioquia
-	{DestinationID: 5, CountryID: 1, Name: "Medellín", Latitude: 6.2442, Longitude: -75.5812, MinDays: 3, MaxDays: 6, CostLevel: "Medium", Description: "City of eternal spring with a lively food and nightlife scene."},
-	{DestinationID: 6, CountryID: 1, Name: "Guatapé", Latitude: 6.2333, Longitude: -75.1667, MinDays: 1, MaxDays: 3, CostLevel: "Low", Description: "Colourful lakeside town beside El Peñol rock."},
+	{DestinationID: 5, CountryID: 1, Name: "Medellín", Latitude: 6.2442, Longitude: -75.5812, MinDays: 3, MaxDays: 6, CostLevel: 2, Description: "City of eternal spring with a lively food and nightlife scene."},
+	{DestinationID: 6, CountryID: 1, Name: "Guatapé", Latitude: 6.2333, Longitude: -75.1667, MinDays: 1, MaxDays: 3, CostLevel: 1, Description: "Colourful lakeside town beside El Peñol rock."},
 
 	// Coffee Region
-	{DestinationID: 7, CountryID: 1, Name: "Salento", Latitude: 4.6372, Longitude: -75.5703, MinDays: 2, MaxDays: 4, CostLevel: "Low", Description: "Coffee town near the wax palms of Cocora Valley."},
+	{DestinationID: 7, CountryID: 1, Name: "Salento", Latitude: 4.6372, Longitude: -75.5703, MinDays: 2, MaxDays: 4, CostLevel: 1, Description: "Coffee town near the wax palms of Cocora Valley."},
 
 	// Andean Highlands
-	{DestinationID: 8, CountryID: 1, Name: "Bogotá", Latitude: 4.7110, Longitude: -74.0721, MinDays: 2, MaxDays: 4, CostLevel: "Medium", Description: "High-altitude capital with museums and street art."},
-	{DestinationID: 9, CountryID: 1, Name: "San Gil", Latitude: 6.5550, Longitude: -73.1336, MinDays: 2, MaxDays: 4, CostLevel: "Low", Description: "Adventure sports capital of Colombia."},
+	{DestinationID: 8, CountryID: 1, Name: "Bogotá", Latitude: 4.7110, Longitude: -74.0721, MinDays: 2, MaxDays: 4, CostLevel: 2, Description: "High-altitude capital with museums and street art."},
+	{DestinationID: 9, CountryID: 1, Name: "San Gil", Latitude: 6.5550, Longitude: -73.1336, MinDays: 2, MaxDays: 4, CostLevel: 1, Description: "Adventure sports capital of Colombia."},
 
 	// Amazon
-	{DestinationID: 10, CountryID: 1, Name: "Leticia", Latitude: -4.2153, Longitude: -69.9406, MinDays: 3, MaxDays: 5, CostLevel: "High", Description: "Remote Amazon river town on the tri-border."},
+	{DestinationID: 10, CountryID: 1, Name: "Leticia", Latitude: -4.2153, Longitude: -69.9406, MinDays: 3, MaxDays: 5, CostLevel: 3, Description: "Remote Amazon river town on the tri-border."},
 }
 
 var DestinationTags = []models.DestinationTag{

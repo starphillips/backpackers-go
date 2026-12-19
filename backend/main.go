@@ -12,20 +12,22 @@ import (
 func main() {
 
 	// create fake user input
-	// input := testUserInput()
-	// fmt.Println(input)
+	input := testUserInput()
 
 	// load destinations
 	destinations := loader.LoadDestinations(data.Tags, data.DestinationTags, data.ActivityTags, data.Activities, data.Destinations)
 	for _, d := range destinations {
 		var activityNames []string
+
 		for _, a := range d.Activities {
 			activityNames = append(activityNames, a.Name)
 		}
-		fmt.Printf("Name: %s | Tags: %s | Activities: %s\n", d.Name, strings.Join(d.Tags, ", "), strings.Join(activityNames, ", "))
-	}
 
-	// score destinations
+		// score destinations
+		finalScore := algorithm.ScoreDestinations(d, input)
+
+		fmt.Printf("Name: %s | Tags: %s | Activities: %s | Score: %.1f\n", d.Name, strings.Join(d.Tags, ", "), strings.Join(activityNames, ", "), finalScore)
+	}
 	// print itinerary
 }
 
@@ -33,8 +35,7 @@ func testUserInput() algorithm.UserInput {
 	return algorithm.UserInput{
 		TotalDays:      20,
 		SelectedTags:   []string{"Hiking", "Beach", "Nature"},
-		SelectedBudget: "Low",
+		SelectedBudget: 1,
 		SelectedPace:   "Fast",
 	}
-
 }
