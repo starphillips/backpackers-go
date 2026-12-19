@@ -1,7 +1,6 @@
 package loader
 
 import (
-	"fmt"
 	"reflect"
 	"slices"
 	"testing"
@@ -27,9 +26,7 @@ func TestBuildTagNameMap(t *testing.T) {
 
 	result := BuildTagNameMap(dbTags)
 
-	if result[1] == "Hiking" {
-		fmt.Println("Tag Name matches ID")
-	} else {
+	if result[1] != "Hiking" {
 		t.Errorf("Tag Name does not match ID")
 	}
 }

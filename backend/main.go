@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/starphillips/backpackers-go/algorithm"
 	"github.com/starphillips/backpackers-go/data"
@@ -16,17 +15,12 @@ func main() {
 
 	// load destinations
 	destinations := loader.LoadDestinations(data.Tags, data.DestinationTags, data.ActivityTags, data.Activities, data.Destinations)
-	for _, d := range destinations {
-		var activityNames []string
 
-		for _, a := range d.Activities {
-			activityNames = append(activityNames, a.Name)
-		}
-
-		// score destinations
-		finalScore := algorithm.ScoreDestinations(d, input)
-
-		fmt.Printf("Name: %s | Tags: %s | Activities: %s | Score: %.1f\n", d.Name, strings.Join(d.Tags, ", "), strings.Join(activityNames, ", "), finalScore)
+	// score destinations
+	// d.Score = algorithm.ScoreDestination(d, input) // store the score
+	ranked := algorithm.RankDestinations(destinations, input)
+	for i, d := range ranked {
+		fmt.Printf("%v. %s | Score: %.1f\n", i+1, d.Name, d.Score)
 	}
 	// print itinerary
 }

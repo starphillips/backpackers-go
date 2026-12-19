@@ -81,7 +81,7 @@ func IdealDays(pace string) int {
 	}
 }
 
-func ScoreDestinations(d Destination, input UserInput) float64 {
+func ScoreDestination(d Destination, input UserInput) float64 {
 	return (InterestScore(d.Tags, input.SelectedTags)) +
 		(ActivityScore(d.Activities, input.SelectedTags)) +
 		(BudgetScore(d.CostLevel, input.SelectedBudget)) +
