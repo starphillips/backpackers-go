@@ -68,3 +68,26 @@ func TestRankDestinations(t *testing.T) {
 		}
 	}
 }
+
+func TestStayDays(t *testing.T) {
+	destinationDays := []struct {
+		name    string
+		minDays int
+		maxDays int
+		pace    string
+		want    int
+	}{
+		{name: "Medellín", minDays: 3, maxDays: 6, pace: "Fast", want: 3},
+		{name: "Santa Marta", minDays: 1, maxDays: 3, pace: "Slow", want: 3},
+		{name: "Minca", minDays: 2, maxDays: 4, pace: "Balanced", want: 3},
+		{name: "Cartagena", minDays: 2, maxDays: 5, pace: "Fast", want: 2},
+	}
+
+	for _, tc := range destinationDays {
+		result := StayDays(tc.minDays, tc.maxDays, tc.pace)
+
+		if result != tc.want {
+			t.Errorf("StayDays %s (%d-%d, %s): got %d, want %d", tc.name, tc.minDays, tc.maxDays, tc.pace, result, tc.want)
+		}
+	}
+}

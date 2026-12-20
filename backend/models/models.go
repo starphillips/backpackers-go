@@ -41,5 +41,14 @@ type Activity struct {
 	PriceAverage  float64
 }
 
+type TransportLeg struct {
+	ID              int
+	FromDestination int
+	ToDestination   int
+	Mode            string
+	TypicalTime     float64
+	CostLevel       int
+}
+
 // Database structs mirror tables.
 // Database structs represent raw data

@@ -113,3 +113,50 @@ var ActivityTags = []models.ActivityTag{
 	{ActivityID: 16, TagID: 1}, {ActivityID: 16, TagID: 7}, // Amazon jungle trek: Hiking, Nature
 	{ActivityID: 17, TagID: 7}, // Pink dolphin river trip: Nature
 }
+
+// Transport legs between destinations.
+// Each pair is stored ONCE, smaller destination ID first (matches chk_pair_order in the database).
+// The loader fills in the reverse direction, so the same leg works both ways.
+// TypicalTime is in hours (rough real-world journey times).
+//
+// IDs: 1 Cartagena, 2 Santa Marta, 3 Minca, 4 Palomino, 5 Medellín,
+//
+//	6 Guatapé, 7 Salento, 8 Bogotá, 9 San Gil, 10 Leticia
+//
+// Deliberate cases baked in:
+//   - Short coastal hops (Santa Marta <-> Minca / Palomino) that should be easy to chain together
+//   - Pairs with BOTH a long bus and a short plane (Bogotá <-> Medellín / Cartagena / Santa Marta)
+//     for testing the "take the plane when the bus is too long" rule (FR-13)
+//   - Santa Marta <-> San Gil is a long bus with NO plane option, so the penalty can't be avoided
+//   - Leticia (Amazon) has no road access: plane from Bogotá only, and no other legs at all
+//   - Pairs with no row (e.g. Minca <-> Salento) have no direct route and should be skipped
+var TransportLegs = []models.TransportLeg{
+	// Caribbean coast
+	{ID: 1, FromDestination: 1, ToDestination: 2, Mode: "bus", TypicalTime: 4.5, CostLevel: 1}, // Cartagena - Santa Marta
+	{ID: 2, FromDestination: 2, ToDestination: 3, Mode: "bus", TypicalTime: 1.0, CostLevel: 1}, // Santa Marta - Minca
+	{ID: 3, FromDestination: 2, ToDestination: 4, Mode: "bus", TypicalTime: 2.0, CostLevel: 1}, // Santa Marta - Palomino
+	{ID: 4, FromDestination: 3, ToDestination: 4, Mode: "bus", TypicalTime: 2.5, CostLevel: 1}, // Minca - Palomino
+
+	// Coast to the interior (long bus or short flight)
+	{ID: 5, FromDestination: 1, ToDestination: 5, Mode: "bus", TypicalTime: 13.0, CostLevel: 2},   // Cartagena - Medellín
+	{ID: 6, FromDestination: 1, ToDestination: 5, Mode: "plane", TypicalTime: 1.0, CostLevel: 2},  // Cartagena - Medellín
+	{ID: 7, FromDestination: 1, ToDestination: 8, Mode: "bus", TypicalTime: 20.0, CostLevel: 2},   // Cartagena - Bogotá
+	{ID: 8, FromDestination: 1, ToDestination: 8, Mode: "plane", TypicalTime: 1.5, CostLevel: 2},  // Cartagena - Bogotá
+	{ID: 9, FromDestination: 2, ToDestination: 8, Mode: "bus", TypicalTime: 18.0, CostLevel: 2},   // Santa Marta - Bogotá
+	{ID: 10, FromDestination: 2, ToDestination: 8, Mode: "plane", TypicalTime: 1.5, CostLevel: 2}, // Santa Marta - Bogotá
+	{ID: 11, FromDestination: 2, ToDestination: 9, Mode: "bus", TypicalTime: 12.0, CostLevel: 2},  // Santa Marta - San Gil (no plane)
+
+	// Antioquia and the Coffee Region
+	{ID: 12, FromDestination: 5, ToDestination: 6, Mode: "bus", TypicalTime: 2.0, CostLevel: 1},   // Medellín - Guatapé
+	{ID: 13, FromDestination: 5, ToDestination: 7, Mode: "bus", TypicalTime: 7.0, CostLevel: 1},   // Medellín - Salento
+	{ID: 14, FromDestination: 5, ToDestination: 8, Mode: "bus", TypicalTime: 9.0, CostLevel: 1},   // Medellín - Bogotá
+	{ID: 15, FromDestination: 5, ToDestination: 8, Mode: "plane", TypicalTime: 1.0, CostLevel: 2}, // Medellín - Bogotá
+	{ID: 16, FromDestination: 5, ToDestination: 9, Mode: "bus", TypicalTime: 10.5, CostLevel: 1},  // Medellín - San Gil
+
+	// Andean Highlands
+	{ID: 17, FromDestination: 7, ToDestination: 8, Mode: "bus", TypicalTime: 8.5, CostLevel: 1}, // Salento - Bogotá
+	{ID: 18, FromDestination: 8, ToDestination: 9, Mode: "bus", TypicalTime: 7.0, CostLevel: 1}, // Bogotá - San Gil
+
+	// Amazon (no road access)
+	{ID: 19, FromDestination: 8, ToDestination: 10, Mode: "plane", TypicalTime: 2.0, CostLevel: 3}, // Bogotá - Leticia
+}

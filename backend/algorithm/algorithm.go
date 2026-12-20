@@ -40,3 +40,14 @@ type UserInput struct {
 	// DepartureDest
 	// mustSee
 }
+
+type TransportLeg struct {
+	Mode      string
+	Time      float64
+	CostLevel int
+}
+
+type TransportLegKey struct {
+	From int
+	To   int
+}

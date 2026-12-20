@@ -13,9 +13,9 @@ create table public.destinations(
 	min_days int not null,
 	max_days int not null,
 	description text not null default '',
-	cost_level text not null,
+	cost_level int not null,
 	constraint chk_days check (min_days >= 1 and min_days <= max_days),
-	constraint chk_cost_level check (cost_level in ('low', 'medium', 'high'))
+	constraint chk_cost_level check (cost_level between 1 and 3)
 );
 
 create table public.tags(
@@ -43,6 +43,19 @@ create table public.activity_tags(
 	primary key(activity_id, tag_id)
 );
 
+create table public.transport_legs(
+	id serial primary key,
+	from_destination int not null references public.destinations(id) on delete cascade,
+	to_destination int not null references public.destinations(id) on delete cascade,
+	mode text not null,
+	typical_time numeric(4,1) not null,
+	cost_level int not null,
+	constraint chk_mode check (mode in ('bus', 'plane', 'boat')),
+	constraint chk_cost_level check (cost_level between 1 and 3),
+	constraint chk_time check (typical_time > 0),
+	constraint chk_pair_order check (from_destination < to_destination),
+	constraint uq_leg unique (from_destination, to_destination, mode)
+);
 
 insert into public.countries(country_name, is_active)
 values
@@ -66,6 +79,10 @@ values
 ('Nightlife'),
 ('Nature'),
 ('Beach'); 
+
+
+
+// TODO: Change cost level to ints, add more destinations, add transport legs
 
 
 -- DESTINATIONS (Colombia pilot)

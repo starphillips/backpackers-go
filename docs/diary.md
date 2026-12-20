@@ -59,3 +59,11 @@
 - Front-end react and ts added
 - building test in main - load destinations, add 'user' input
 TODO: scoring algorithm
+
+## 19/12
+- creating scoring functions - comparing user input with the destinations tags, activity tags, days to pace, budget to cost level and tests
+- funcs for ranking destinations and storing their scores
+
+## 20/12
+- transport leg implementation, mapping database to algo ready structs - including database additions and changes to cost level
+- func for days per destination suggestion

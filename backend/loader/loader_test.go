@@ -373,3 +373,35 @@ func TestLoadDestinations(t *testing.T) {
 		t.Errorf("Palomino built incorrectly, got %v", results[1])
 	}
 }
+
+func TestBuildTransportLegs(t *testing.T) {
+	// One pair (Bogotá 8 <-> Medellín 5) with two modes (1 = bus, 2 = plane), stored once in one direction only
+	dbTransportLegs := []models.TransportLeg{
+		{ID: 1, FromDestination: 8, ToDestination: 5, Mode: "Bus", TypicalTime: 9, CostLevel: 1},
+		{ID: 2, FromDestination: 8, ToDestination: 5, Mode: "Plane", TypicalTime: 1, CostLevel: 2},
+	}
+
+	expected := []algorithm.TransportLeg{
+		{Mode: "Bus", Time: 9, CostLevel: 1},
+		{Mode: "Plane", Time: 1, CostLevel: 2},
+	}
+
+	result := BuildTransportLegs(dbTransportLegs)
+
+	// Direction stored in the database
+	forward := result[algorithm.TransportLegKey{From: 8, To: 5}]
+	if !slices.Equal(forward, expected) {
+		t.Errorf("Bogotá -> Medellín legs wrong, got %v, want %v", forward, expected)
+	}
+
+	// Reverse direction: never stored, must be filled in by BuildTransportLegs
+	reverse := result[algorithm.TransportLegKey{From: 5, To: 8}]
+	if !slices.Equal(reverse, expected) {
+		t.Errorf("Medellín -> Bogotá legs wrong, got %v, want %v", reverse, expected)
+	}
+
+	// A pair with no stored legs should not appear in the map at all
+	if _, ok := result[algorithm.TransportLegKey{From: 8, To: 3}]; ok {
+		t.Errorf("Bogotá -> Guatapé should have no legs, but found some")
+	}
+}

@@ -27,7 +27,6 @@ func TestActivityScore(t *testing.T) {
 	if result != 1.5 {
 		t.Errorf("ActivitiyScore: got %.1f, want 1.5", result)
 	}
-
 }
 
 func TestBudgetScore(t *testing.T) {
