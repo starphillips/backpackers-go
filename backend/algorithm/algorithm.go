@@ -11,7 +11,7 @@ type Destination struct {
 	MinDays     int
 	MaxDays     int
 	Description string
-	CostLevel   string
+	CostLevel   int
 
 	Tags       []string
 	Activities []Activity
@@ -34,9 +34,20 @@ type Activity struct {
 type UserInput struct {
 	TotalDays      int
 	SelectedTags   []string
-	SelectedBudget string
+	SelectedBudget int // 1 = Low, 3 = High
 	SelectedPace   string
 	// ArrivalDest
 	// DepartureDest
 	// mustSee
+}
+
+type TransportLeg struct {
+	Mode      string
+	Time      float64
+	CostLevel int
+}
+
+type TransportLegKey struct {
+	From int
+	To   int
 }

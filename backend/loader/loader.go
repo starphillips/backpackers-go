@@ -93,9 +93,23 @@ func LoadDestinations(
 
 }
 
+func BuildTransportLegs(dbTransportLeg []models.TransportLeg) map[algorithm.TransportLegKey][]algorithm.TransportLeg {
+	legsByPair := make(map[algorithm.TransportLegKey][]algorithm.TransportLeg)
+
+	for _, row := range dbTransportLeg {
+		leg := algorithm.TransportLeg{Mode: row.Mode, Time: row.TypicalTime, CostLevel: row.CostLevel}
+		key := algorithm.TransportLegKey{From: row.FromDestination, To: row.ToDestination}
+		reverseKey := algorithm.TransportLegKey{To: row.FromDestination, From: row.ToDestination}
+		legsByPair[key] = append(legsByPair[key], leg)
+		legsByPair[reverseKey] = append(legsByPair[reverseKey], leg) // both ways, same distance
+	}
+	return legsByPair
+}
+
 // BuildTagNameMap - map db tags IDs and to their name for comparisons
 // BuildTagsByDestination - grab the destination's tags and append it to the destinations's list (as there can be multiple)
 // BuildTagsByActivity - grab the activity's tags and append it to the activity's list (as there can be multiple)
 // BuildActivitiesByDestination - map each activity to its destination
 // BuildDestinations - map each db destination to the algo-ready destination
 // LoadDestinations - calling all build functions in one place to load a destination
+// Build TransportLegs - maps two destinations to their transport legs

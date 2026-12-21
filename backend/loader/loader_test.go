@@ -1,7 +1,6 @@
 package loader
 
 import (
-	"fmt"
 	"reflect"
 	"slices"
 	"testing"
@@ -27,9 +26,7 @@ func TestBuildTagNameMap(t *testing.T) {
 
 	result := BuildTagNameMap(dbTags)
 
-	if result[1] == "Hiking" {
-		fmt.Println("Tag Name matches ID")
-	} else {
+	if result[1] != "Hiking" {
 		t.Errorf("Tag Name does not match ID")
 	}
 }
@@ -169,7 +166,7 @@ func TestBuildDestinations(t *testing.T) {
 			MinDays:       2,
 			MaxDays:       4,
 			Description:   "Coffee-region village and gateway to the Cocora Valley wax palms.",
-			CostLevel:     "low",
+			CostLevel:     1,
 		},
 		{
 			Name:          "Palomino",
@@ -180,7 +177,7 @@ func TestBuildDestinations(t *testing.T) {
 			MinDays:       2,
 			MaxDays:       4,
 			Description:   "Laid-back beach town known for river tubing and surfing.",
-			CostLevel:     "low",
+			CostLevel:     1,
 		},
 	}
 
@@ -217,7 +214,7 @@ func TestBuildDestinations(t *testing.T) {
 		MinDays:     2,
 		MaxDays:     4,
 		Description: "Coffee-region village and gateway to the Cocora Valley wax palms.",
-		CostLevel:   "low",
+		CostLevel:   1,
 		Tags:        tagsByDestinationID[4],
 		Activities:  activitiesByDestinationID[4],
 	}
@@ -231,7 +228,7 @@ func TestBuildDestinations(t *testing.T) {
 		MinDays:     2,
 		MaxDays:     4,
 		Description: "Laid-back beach town known for river tubing and surfing.",
-		CostLevel:   "low",
+		CostLevel:   1,
 		Tags:        nil,
 		Activities:  nil,
 	}
@@ -318,7 +315,7 @@ func TestLoadDestinations(t *testing.T) {
 			MinDays:       2,
 			MaxDays:       4,
 			Description:   "Coffee-region village and gateway to the Cocora Valley wax palms.",
-			CostLevel:     "low",
+			CostLevel:     1,
 		},
 		{
 			Name:          "Palomino",
@@ -329,7 +326,7 @@ func TestLoadDestinations(t *testing.T) {
 			MinDays:       2,
 			MaxDays:       4,
 			Description:   "Laid-back beach town known for river tubing and surfing.",
-			CostLevel:     "low",
+			CostLevel:     1,
 		},
 	}
 
@@ -342,7 +339,7 @@ func TestLoadDestinations(t *testing.T) {
 		MinDays:     2,
 		MaxDays:     4,
 		Description: "Coffee-region village and gateway to the Cocora Valley wax palms.",
-		CostLevel:   "low",
+		CostLevel:   1,
 		Tags:        []string{"Hiking", "Nature", "Culture"},
 		Activities: []algorithm.Activity{
 			{ID: 9, Name: "Cocora Valley Hike", Tags: []string{"Hiking", "Nature"}, Description: "Loop hike through cloud forest and the world's tallest palm trees.", PriceAverage: 5.00},
@@ -359,7 +356,7 @@ func TestLoadDestinations(t *testing.T) {
 		MinDays:     2,
 		MaxDays:     4,
 		Description: "Laid-back beach town known for river tubing and surfing.",
-		CostLevel:   "low",
+		CostLevel:   1,
 		Tags:        []string{"Beach", "Watersports", "Nature"},
 		Activities: []algorithm.Activity{
 			{ID: 20, Name: "River Tubing", Tags: []string{"Watersports", "Nature"}, Description: "Float down the Palomino river to where it meets the sea.", PriceAverage: 10.00},
@@ -374,5 +371,37 @@ func TestLoadDestinations(t *testing.T) {
 
 	if !reflect.DeepEqual(results[1], expPalomino) {
 		t.Errorf("Palomino built incorrectly, got %v", results[1])
+	}
+}
+
+func TestBuildTransportLegs(t *testing.T) {
+	// One pair (Bogotá 8 <-> Medellín 5) with two modes (1 = bus, 2 = plane), stored once in one direction only
+	dbTransportLegs := []models.TransportLeg{
+		{ID: 1, FromDestination: 8, ToDestination: 5, Mode: "Bus", TypicalTime: 9, CostLevel: 1},
+		{ID: 2, FromDestination: 8, ToDestination: 5, Mode: "Plane", TypicalTime: 1, CostLevel: 2},
+	}
+
+	expected := []algorithm.TransportLeg{
+		{Mode: "Bus", Time: 9, CostLevel: 1},
+		{Mode: "Plane", Time: 1, CostLevel: 2},
+	}
+
+	result := BuildTransportLegs(dbTransportLegs)
+
+	// Direction stored in the database
+	forward := result[algorithm.TransportLegKey{From: 8, To: 5}]
+	if !slices.Equal(forward, expected) {
+		t.Errorf("Bogotá -> Medellín legs wrong, got %v, want %v", forward, expected)
+	}
+
+	// Reverse direction: never stored, must be filled in by BuildTransportLegs
+	reverse := result[algorithm.TransportLegKey{From: 5, To: 8}]
+	if !slices.Equal(reverse, expected) {
+		t.Errorf("Medellín -> Bogotá legs wrong, got %v, want %v", reverse, expected)
+	}
+
+	// A pair with no stored legs should not appear in the map at all
+	if _, ok := result[algorithm.TransportLegKey{From: 8, To: 3}]; ok {
+		t.Errorf("Bogotá -> Guatapé should have no legs, but found some")
 	}
 }
