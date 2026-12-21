@@ -19,7 +19,5 @@ export default function Header({image, children}: HeaderProps) {
             <img src={image.src} alt={image.alt}/>
             <p>{children}</p>
         </div>
-
-
     </article>
 }
